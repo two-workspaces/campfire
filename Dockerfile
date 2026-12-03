@@ -18,10 +18,6 @@ RUN grep -qx 'default: <%= (Concurrent.available_processor_count \* 0.5).ceil %>
 # bin/boot runs whatever Procfile says; the entrypoint writes it from this copy on each boot.
 RUN cp Procfile Procfile.upstream && grep -q '^workers: ' Procfile.upstream
 
-# Ruby runs on jemalloc (upstream preloads it). Two arenas and quick decay hand freed memory
-# back to the system, which keeps a small plan from creeping up to its limit.
-ENV MALLOC_CONF=narenas:2,dirty_decay_ms:1000,muzzy_decay_ms:0,background_thread:true
-
 COPY railway-initializer.rb config/initializers/00_railway.rb
 COPY --chmod=0755 railway-entrypoint.sh /railway/railway-entrypoint.sh
 COPY railway-setup.rb railway-notice.rb /railway/
