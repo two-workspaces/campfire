@@ -8,7 +8,7 @@ set -u
 cd /rails
 export PORT="${PORT:-8080}" HOME=/home/rails
 as_rails() { setpriv --reuid=1000 --regid=1000 --clear-groups "$@"; }
-notice() { echo "railway: $1" >&2; exec setpriv --reuid=1000 --regid=1000 --clear-groups ruby /railway/railway-notice.rb "$1"; }
+notice() { exec setpriv --reuid=1000 --regid=1000 --clear-groups ruby /railway/railway-notice.rb "$1"; }
 
 # Everything Campfire keeps (the SQLite database, uploads, the Web Push keys) is in /rails/storage.
 if [ -n "${RAILWAY_ENVIRONMENT:-}" ] && [ "${RAILWAY_VOLUME_MOUNT_PATH:-}" != /rails/storage ]; then
