@@ -69,13 +69,5 @@ fi
 # so Campfire's own certificate handling stays off (no TLS_DOMAIN) while it still treats
 # requests as HTTPS (secure cookies, no redirect loop).
 export HTTP_PORT="$PORT"
-if [ "${RAILWAY_MEMLOG:-}" = 1 ]; then  # TEMP debug: real memory per process
-  ( while sleep 3; do
-      cg=/sys/fs/cgroup; a=$(awk '/^anon /{print int($2/1048576)}' $cg/memory.stat); f=$(awk '/^file /{print int($2/1048576)}' $cg/memory.stat)
-      o=$(awk '/^oom_kill /{print $2}' $cg/memory.events 2>/dev/null)
-      top=$(for s in /proc/[0-9]*/status; do awk '/^Name:/{n=$2} /^Pid:/{p=$2} /^VmRSS:/{printf "%s/%s=%dM ", n, p, $2/1024}' "$s" 2>/dev/null; done)
-      echo "memlog anon=${a}M file=${f}M oom_kill=$o $top"
-    done ) &
-fi
 echo "railway: starting Campfire on port $PORT (web processes: $WEB_CONCURRENCY, job workers: $([ "$JOB_CONCURRENCY" = 0 ] && echo "none, jobs run in the web process" || echo "$JOB_CONCURRENCY"))"
 exec setpriv --reuid=1000 --regid=1000 --clear-groups "$@"

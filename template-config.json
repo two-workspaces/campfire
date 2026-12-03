@@ -40,12 +40,12 @@
     },
     "WEB_CONCURRENCY": {
      "defaultValue": "0",
-     "description": "Web server processes. 0 runs one process with threads, which fits 0.5 GB; raise it on a bigger plan for a busy team (each adds about 100 MB).",
+     "description": "Web server processes. 0 runs one process with threads, which fits 0.5 GB. Each extra process is another copy of the app (about 160 MB idle, more under load), so raise it only on a bigger plan for a busy team.",
      "isOptional": false
     },
     "JOB_CONCURRENCY": {
      "defaultValue": "0",
-     "description": "0 runs background jobs (notifications, bot webhooks) inside the web process, which fits 0.5 GB. On a bigger plan set 1 or more for separate Resque workers, about 170 MB for the first.",
+     "description": "0 runs background jobs (notifications, bot webhooks, unread badges) inside the web process, which fits 0.5 GB. 1 or more starts separate Resque workers instead (about 300 MB for the manager and the first worker); use that from 1 GB up.",
      "isOptional": false
     },
     "CAMPFIRE_RESPONSE_CACHE_MB": {
@@ -55,7 +55,7 @@
     },
     "YJIT": {
      "defaultValue": "false",
-     "description": "true turns on Ruby's YJIT compiler: faster pages for about 50 MB more per process. Leave it off on 0.5 GB.",
+     "description": "true turns on Ruby's YJIT compiler: faster pages for more memory in every Ruby process. Leave it off on 0.5 GB.",
      "isOptional": false
     },
     "VIPS_CONCURRENCY": {
