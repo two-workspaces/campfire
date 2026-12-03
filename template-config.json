@@ -1,0 +1,108 @@
+{
+ "services": {
+  "c6dad0e9-cf92-4312-a5c2-3a458b0255f5": {
+   "icon": "https://raw.githubusercontent.com/two-workspaces/campfire/main/icon.png",
+   "name": "Campfire",
+   "deploy": {
+    "startCommand": null,
+    "healthcheckPath": "/up",
+    "restartPolicyType": "ON_FAILURE",
+    "restartPolicyMaxRetries": 10
+   },
+   "source": {
+    "repo": "https://github.com/two-workspaces/campfire",
+    "rootDirectory": null
+   },
+   "variables": {
+    "PORT": {
+     "defaultValue": "8080",
+     "description": "Port Campfire listens on; the Railway domain points here. Leave it at 8080.",
+     "isOptional": false
+    },
+    "ADMIN_EMAIL": {
+     "defaultValue": "admin@example.com",
+     "description": "Email of the administrator, created on the first boot. Change it before deploying: you sign in with it, and Campfire shows it on the sign-in page as the contact for help.",
+     "isOptional": false
+    },
+    "ADMIN_PASSWORD": {
+     "defaultValue": "${{secret(24, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+     "description": "Password of the administrator, set on the first boot (at least 12 characters). Generated; read it here to sign in, then change it in your profile.",
+     "isOptional": false
+    },
+    "ADMIN_NAME": {
+     "defaultValue": "Admin",
+     "description": "Display name of the administrator, used on the first boot.",
+     "isOptional": false
+    },
+    "SECRET_KEY_BASE": {
+     "defaultValue": "${{secret(128, \"abcdef0123456789\")}}",
+     "description": "Signs sessions and cookies. Generated; keep it the same or everyone is signed out.",
+     "isOptional": false
+    },
+    "WEB_CONCURRENCY": {
+     "defaultValue": "0",
+     "description": "Web server processes. 0 runs one process with threads, which fits 0.5 GB; raise it on a bigger plan for a busy team (each adds about 100 MB).",
+     "isOptional": false
+    },
+    "JOB_CONCURRENCY": {
+     "defaultValue": "1",
+     "description": "Background job workers (notifications, uploads, link previews). 1 is enough for most teams; each adds about 100 MB.",
+     "isOptional": false
+    },
+    "BASE_URL": {
+     "defaultValue": "https://${{RAILWAY_PUBLIC_DOMAIN}}",
+     "description": "Campfire's public address, used for links in emails. Set it to your custom domain when you add one.",
+     "isOptional": false
+    },
+    "SMTP_ADDRESS": {
+     "defaultValue": "",
+     "description": "Optional: SMTP server (for example smtp.postmarkapp.com). With it and MAILER_FROM_ADDRESS set, people can reset their own passwords. Railway allows outbound SMTP on the Pro plan only.",
+     "isOptional": true
+    },
+    "SMTP_PORT": {
+     "defaultValue": "587",
+     "description": "SMTP port; 587 uses STARTTLS. For port 465 also set SMTP_TLS=true.",
+     "isOptional": true
+    },
+    "SMTP_USERNAME": {
+     "defaultValue": "",
+     "description": "Optional: SMTP user name.",
+     "isOptional": true
+    },
+    "SMTP_PASSWORD": {
+     "defaultValue": "",
+     "description": "Optional: SMTP password.",
+     "isOptional": true
+    },
+    "MAILER_FROM_ADDRESS": {
+     "defaultValue": "",
+     "description": "Optional: who emails come from, for example Campfire <chat@example.com>. Email stays off until this is set.",
+     "isOptional": true
+    },
+    "RAILWAY_HEALTHCHECK_TIMEOUT_SEC": {
+     "defaultValue": "600",
+     "description": "The first boot prepares the database and creates the administrator before Campfire opens its port; this gives it time.",
+     "isOptional": false
+    },
+    "RAILWAY_DEPLOYMENT_DRAINING_SECONDS": {
+     "defaultValue": "30",
+     "description": "Time for Campfire to finish requests and close its SQLite database cleanly on redeploy.",
+     "isOptional": false
+    }
+   },
+   "networking": {
+    "serviceDomains": {
+     "<hasDomain>:8080": {
+      "port": 8080
+     }
+    },
+    "tcpProxies": {}
+   },
+   "volumeMounts": {
+    "82177c5a-47c7-4d68-aae6-85d9ca12f8c8": {
+     "mountPath": "/rails/storage"
+    }
+   }
+  }
+ }
+}

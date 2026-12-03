@@ -1,0 +1,7 @@
+{
+  "name": "Campfire Team Chat",
+  "short_name": "Team Chat",
+  "description": "Basecamp's group chat: rooms, DMs, files, search, bots. Slack alternative",
+  "category": "Other",
+  "image": "https://raw.githubusercontent.com/two-workspaces/campfire/main/icon.png"
+}
