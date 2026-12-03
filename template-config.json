@@ -6,8 +6,7 @@
    "deploy": {
     "startCommand": null,
     "healthcheckPath": "/up",
-    "restartPolicyType": "ON_FAILURE",
-    "restartPolicyMaxRetries": 10
+    "restartPolicyType": "ALWAYS"
    },
    "source": {
     "repo": "https://github.com/two-workspaces/campfire",
@@ -47,6 +46,21 @@
     "JOB_CONCURRENCY": {
      "defaultValue": "1",
      "description": "Background job workers (notifications, uploads, link previews). 1 is enough for most teams; each adds about 100 MB.",
+     "isOptional": false
+    },
+    "CAMPFIRE_RESPONSE_CACHE_MB": {
+     "defaultValue": "16",
+     "description": "Memory for cached room, message and search pages in each web process, in MB. 16 suits 0.5 GB; upstream's default is 64.",
+     "isOptional": false
+    },
+    "YJIT": {
+     "defaultValue": "false",
+     "description": "true turns on Ruby's YJIT compiler: faster pages for about 50 MB more per process. Leave it off on 0.5 GB.",
+     "isOptional": false
+    },
+    "VIPS_CONCURRENCY": {
+     "defaultValue": "1",
+     "description": "Threads libvips uses to make image previews. 1 keeps memory low.",
      "isOptional": false
     },
     "BASE_URL": {

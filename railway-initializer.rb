@@ -7,6 +7,12 @@
 # Campfire's developers, not for whoever runs it, so stay quiet.
 Rails.application.config.action_on_early_load_hook = false
 
+# Rails turns YJIT on in production. Its compiled code takes tens of MB in each Ruby process
+# (web, job manager, job worker), and with it on, the web process was OOM-killed under a
+# 0.5 GB limit while it resized an image and served pages at the same time. Off unless
+# YJIT=true, for plans with memory to spare.
+Rails.application.config.yjit = ENV["YJIT"].to_s.strip.downcase == "true"
+
 # Behind Railway, X-Forwarded-For reads "visitor, edge node", so Rails took the edge node
 # (152.233.43.x) as everyone's address. Campfire bans users by IP and limits sign-in attempts
 # per IP: one ban would lock out the whole team, and ten wrong passwords from anyone would
