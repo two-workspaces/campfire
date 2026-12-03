@@ -45,12 +45,13 @@ fi
 # Migrations, then the administrator on a fresh database. Redis runs for the setup only, since
 # creating the first room broadcasts through it; bin/boot starts its own afterwards.
 as_rails ./bin/rails db:prepare || notice "Preparing the database failed; the deploy logs show why."
-as_rails redis-server config/redis.conf --save '' --appendonly no >/dev/null &
+setpriv --reuid=1000 --regid=1000 --clear-groups redis-server config/redis.conf --bind 127.0.0.1 >/dev/null &
 redis_pid=$!
 for _ in $(seq 50); do redis-cli -p 6379 ping >/dev/null 2>&1 && break; sleep 0.2; done
 msg="$(as_rails ./bin/rails runner /railway/railway-setup.rb)"
 rc=$?
-kill "$redis_pid" 2>/dev/null; wait "$redis_pid" 2>/dev/null
+redis-cli -p 6379 shutdown nosave >/dev/null 2>&1 || kill "$redis_pid" 2>/dev/null
+wait "$redis_pid" 2>/dev/null
 case $rc in
   0) echo "$msg" ;;
   2) notice "$msg" ;;

@@ -15,7 +15,7 @@ WORKDIR /rails
 RUN grep -qx 'default: <%= (Concurrent.available_processor_count \* 0.5).ceil %>' config/resque-pool.yml \
  && printf '%s\n' 'default: <%= Integer(ENV.fetch("JOB_CONCURRENCY", "1")) %>' > config/resque-pool.yml
 
-COPY railway-proxies.rb config/initializers/railway_proxies.rb
+COPY railway-initializer.rb config/initializers/00_railway.rb
 COPY --chmod=0755 railway-entrypoint.sh /railway/railway-entrypoint.sh
 COPY railway-setup.rb railway-notice.rb /railway/
 
