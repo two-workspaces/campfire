@@ -7,12 +7,22 @@
 # Campfire's developers, not for whoever runs it, so stay quiet.
 Rails.application.config.action_on_early_load_hook = false
 
-# Railway's edge reaches the app from 100.64.0.0/10, which Rails doesn't count as a proxy,
-# so request.remote_ip would be the edge's address for everyone. Campfire bans users by
-# IP and limits sign-in attempts per IP: one ban would then lock out the whole team, and
-# ten wrong passwords from anyone would block every sign-in for three minutes. Trusting
-# that range makes remote_ip the visitor's address from X-Forwarded-For.
-require "ipaddr"
+# Behind Railway, X-Forwarded-For reads "visitor, edge node", so Rails took the edge node
+# (152.233.43.x) as everyone's address. Campfire bans users by IP and limits sign-in attempts
+# per IP: one ban would lock out the whole team, and ten wrong passwords from anyone would
+# block every sign-in for three minutes. Railway's edge also sets X-Real-IP to the visitor's
+# address and overwrites any value a client sends, so use that as the forwarded address.
+# Thruster, the only direct peer, is on 127.0.0.1, which Rails already trusts.
+class RailwayRealIp
+  def initialize(app)
+    @app = app
+  end
 
-Rails.application.config.action_dispatch.trusted_proxies =
-  ActionDispatch::RemoteIp::TRUSTED_PROXIES + [ IPAddr.new("100.64.0.0/10") ]
+  def call(env)
+    real_ip = env["HTTP_X_REAL_IP"].to_s.strip
+    env["HTTP_X_FORWARDED_FOR"] = real_ip unless real_ip.empty?
+    @app.call(env)
+  end
+end
+
+Rails.application.config.middleware.insert_before ActionDispatch::RemoteIp, RailwayRealIp
