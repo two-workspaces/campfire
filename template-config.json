@@ -44,8 +44,8 @@
      "isOptional": false
     },
     "JOB_CONCURRENCY": {
-     "defaultValue": "1",
-     "description": "Background job workers (notifications, uploads, link previews). 1 is enough for most teams; each adds about 100 MB.",
+     "defaultValue": "0",
+     "description": "0 runs background jobs (notifications, bot webhooks) inside the web process, which fits 0.5 GB. On a bigger plan set 1 or more for separate Resque workers, about 170 MB for the first.",
      "isOptional": false
     },
     "CAMPFIRE_RESPONSE_CACHE_MB": {

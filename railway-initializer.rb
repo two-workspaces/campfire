@@ -13,6 +13,17 @@ Rails.application.config.action_on_early_load_hook = false
 # YJIT=true, for plans with memory to spare.
 Rails.application.config.yjit = ENV["YJIT"].to_s.strip.downcase == "true"
 
+# JOB_CONCURRENCY=0 runs Campfire's background jobs (push notifications, bot webhooks,
+# unread badges, room deletion) on two threads inside the web process instead of in Resque
+# workers. The Resque pool manager and its worker each load the whole app (about 170 MB
+# together at idle), which is a third of a 0.5 GB plan. Trade-off: jobs still queued when
+# the service restarts are dropped, which for these jobs means a missed notification.
+if ENV["JOB_CONCURRENCY"].to_s.strip == "0"
+  ActiveSupport.on_load(:active_job) do
+    self.queue_adapter = ActiveJob::QueueAdapters::AsyncAdapter.new(min_threads: 1, max_threads: 2)
+  end
+end
+
 # Behind Railway, X-Forwarded-For reads "visitor, edge node", so Rails took the edge node
 # (152.233.43.x) as everyone's address. Campfire bans users by IP and limits sign-in attempts
 # per IP: one ban would lock out the whole team, and ten wrong passwords from anyone would

@@ -22,11 +22,10 @@ mkdir -p /rails/storage/railway && chown 1000:1000 /rails/storage/railway && chm
 for v in WEB_CONCURRENCY JOB_CONCURRENCY; do
   val="${!v:-}"
   case "$val" in
-    ''|*[!0-9]*) notice "$v must be a whole number (0–16 for WEB_CONCURRENCY, 1–16 for JOB_CONCURRENCY). It is \"$val\"." ;;
+    ''|*[!0-9]*) notice "$v must be a whole number (0–16). It is \"$val\"." ;;
   esac
   [ "$val" -le 16 ] || notice "$v is $val; keep it at 16 or below (each one is a process using memory)."
 done
-[ "$JOB_CONCURRENCY" -ge 1 ] || notice "JOB_CONCURRENCY must be at least 1: background jobs deliver notifications and process uploads."
 [ -z "${TLS_DOMAIN:-}" ] || notice "TLS_DOMAIN is set, which makes Campfire try to get its own certificate on port 443. Railway already serves your domain over HTTPS: delete TLS_DOMAIN."
 
 # Web Push keys: the variables when both are set, otherwise a pair generated on the first boot
@@ -58,6 +57,14 @@ case $rc in
   *) echo "$msg"; notice "Campfire's first-boot setup failed; the deploy logs show why." ;;
 esac
 
+# With JOB_CONCURRENCY=0 the jobs run inside the web process (see 00_railway.rb), so bin/boot
+# starts no Resque workers. Upstream's Procfile is kept as Procfile.upstream.
+if [ "$JOB_CONCURRENCY" = 0 ]; then
+  grep -v '^workers:' Procfile.upstream > Procfile
+else
+  cp Procfile.upstream Procfile
+fi
+
 # Thruster takes the public port and runs Rails on 3000 behind it. Railway terminates HTTPS,
 # so Campfire's own certificate handling stays off (no TLS_DOMAIN) while it still treats
 # requests as HTTPS (secure cookies, no redirect loop).
@@ -70,5 +77,5 @@ if [ "${RAILWAY_MEMLOG:-}" = 1 ]; then  # TEMP debug: real memory per process
       echo "memlog anon=${a}M file=${f}M oom_kill=$o $top"
     done ) &
 fi
-echo "railway: starting Campfire on port $PORT (web workers: $WEB_CONCURRENCY, job workers: $JOB_CONCURRENCY)"
+echo "railway: starting Campfire on port $PORT (web processes: $WEB_CONCURRENCY, job workers: $([ "$JOB_CONCURRENCY" = 0 ] && echo "none, jobs run in the web process" || echo "$JOB_CONCURRENCY"))"
 exec setpriv --reuid=1000 --regid=1000 --clear-groups "$@"
