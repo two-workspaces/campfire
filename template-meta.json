@@ -4,5 +4,6 @@
   "description": "Basecamp's group chat: rooms, DMs, files, search, bots. Slack alternative",
   "category": "Other",
   "image": "https://raw.githubusercontent.com/two-workspaces/campfire/main/icon.png",
-  "id": "6be2f542-5a11-4ea5-ad35-88ab47abc5aa"
+  "id": "6be2f542-5a11-4ea5-ad35-88ab47abc5aa",
+  "published": true
 }
