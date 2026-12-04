@@ -2,7 +2,7 @@
 
 [![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/new/template/team-chat?referralCode=sLjDXb&utm_medium=integration&utm_source=button&utm_campaign=campfire)
 
-Campfire is the group chat Basecamp (37signals) built and then open-sourced under the MIT licence: rooms with access controls, direct messages, file attachments with previews, search, @mentions, Web Push notifications and a bot API. It is a simple self-hosted alternative to Slack for a team or a community. This template runs Campfire 1.6.0 on Railway as one service with a volume, with the administrator ready on the first boot.
+[Campfire](https://github.com/basecamp/once-campfire) is the group chat Basecamp (37signals) built and then open-sourced under the MIT licence: rooms with access controls, direct messages, file attachments with previews, search, @mentions, Web Push notifications and a bot API. It is a simple self-hosted alternative to Slack for a team or a community. This template runs Campfire 1.6.0 on Railway as one service with a volume, with the administrator ready on the first boot.
 
 This is a community template, not made or supported by Basecamp or 37signals.
 
